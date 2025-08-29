@@ -1,0 +1,82 @@
+// App.js
+import React, { useState, useEffect } from "react";
+
+const getInitialTransactions = () => {
+  const data = localStorage.getItem("transactions");
+  return data ? JSON.parse(data) : [];
+};
+
+function App() {
+  const [transactions, setTransactions] = useState(getInitialTransactions());
+  const [text, setText] = useState("");
+  const [amount, setAmount] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+  }, [transactions]);
+
+  const addTransaction = (e) => {
+    e.preventDefault();
+    if (!text || !amount) return;
+    setTransactions([
+      ...transactions,
+      {
+        id: Date.now(),
+        text,
+        amount: +amount,
+      },
+    ]);
+    setText("");
+    setAmount("");
+  };
+
+  const deleteTransaction = (id) => {
+    setTransactions(transactions.filter((transaction) => transaction.id !== id));
+  };
+
+  const income = transactions
+    .filter((t) => t.amount > 0)
+    .reduce((acc, t) => acc + t.amount, 0);
+
+  const expense = transactions
+    .filter((t) => t.amount < 0)
+    .reduce((acc, t) => acc + t.amount, 0);
+
+  return (
+    <div style={{ maxWidth: 400, margin: "40px auto", fontFamily: "Arial" }}>
+      <h2>Expense Tracker</h2>
+      <h3>
+        Balance: ₹{income + expense}
+      </h3>
+      <div>
+        <p>Income: <span style={{ color: "green" }}>₹{income}</span></p>
+        <p>Expense: <span style={{ color: "red" }}>₹{Math.abs(expense)}</span></p>
+      </div>
+      <form onSubmit={addTransaction}>
+        <input
+          type="text"
+          placeholder="Details"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Amount (+ve or -ve)"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+        <button type="submit">Add Transaction</button>
+      </form>
+      <ul>
+        {transactions.map((t) => (
+          <li key={t.id}>
+            {t.text} {t.amount > 0 ? "+" : ""}{t.amount}
+            <button onClick={() => deleteTransaction(t.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
